@@ -89,7 +89,7 @@ export default function DashboardClient({
   const [alertInputs, setAlertInputs] = useState<Record<string, string>>({});
   const [loadingStates, setLoadingStates] = useState<Record<string, boolean>>({});
 
-  // ── Add product ───────────────────────────────────────────────────────────
+
   async function handleAddProduct(e: React.FormEvent) {
     e.preventDefault();
     if (!url.trim()) return;
@@ -113,21 +113,21 @@ export default function DashboardClient({
     setUrl("");
   }
 
-  // ── Delete product ────────────────────────────────────────────────────────
+
   async function handleDelete(productId: string) {
     if (!confirm("Remover este produto e todos os alertas?")) return;
     await fetch(`/api/products/${productId}`, { method: "DELETE" });
     setProducts((prev) => prev.filter((p) => p.id !== productId));
   }
 
-  // ── Force check ───────────────────────────────────────────────────────────
+
   async function handleForceCheck(productId: string) {
     setLoadingStates((s) => ({ ...s, [productId]: true }));
     await fetch(`/api/products/${productId}/check`, { method: "POST" });
     setTimeout(() => setLoadingStates((s) => ({ ...s, [productId]: false })), 2000);
   }
 
-  // ── Create alert ──────────────────────────────────────────────────────────
+
   async function handleCreateAlert(productId: string) {
     const rawValue = alertInputs[productId];
     if (!rawValue) return;
@@ -151,7 +151,7 @@ export default function DashboardClient({
     }
   }
 
-  // ── Delete alert ──────────────────────────────────────────────────────────
+
   async function handleDeleteAlert(productId: string, alertId: string) {
     await fetch(`/api/alerts/${alertId}`, { method: "DELETE" });
     setProducts((prev) =>
@@ -163,7 +163,7 @@ export default function DashboardClient({
     );
   }
 
-  // ── Render ────────────────────────────────────────────────────────────────
+
   return (
     <div className="min-h-screen flex flex-col">
       {/* Navbar */}

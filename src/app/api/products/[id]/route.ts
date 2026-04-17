@@ -4,7 +4,6 @@ import { prisma } from "@/lib/prisma";
 
 type Params = { params: { id: string } };
 
-// DELETE /api/products/[id] — remove produto
 export async function DELETE(_req: NextRequest, { params }: Params) {
   const session = await auth();
   if (!session?.user?.id) {
@@ -23,7 +22,6 @@ export async function DELETE(_req: NextRequest, { params }: Params) {
   return NextResponse.json({ ok: true });
 }
 
-// PATCH /api/products/[id] — atualiza (ex: toggle active)
 export async function PATCH(req: NextRequest, { params }: Params) {
   const session = await auth();
   if (!session?.user?.id) {

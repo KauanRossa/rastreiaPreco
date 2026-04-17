@@ -3,7 +3,6 @@ import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { createAlertSchema } from "@/lib/schemas";
 
-// GET /api/alerts — lista alertas do usuário
 export async function GET() {
   const session = await auth();
   if (!session?.user?.id) {
@@ -21,7 +20,6 @@ export async function GET() {
   return NextResponse.json(alerts);
 }
 
-// POST /api/alerts — cria alerta
 export async function POST(req: NextRequest) {
   const session = await auth();
   if (!session?.user?.id) {
@@ -36,7 +34,6 @@ export async function POST(req: NextRequest) {
 
   const { productId, targetPrice } = parsed.data;
 
-  // Verifica ownership do produto
   const product = await prisma.product.findFirst({
     where: { id: productId, userId: session.user.id },
   });

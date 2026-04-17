@@ -5,7 +5,6 @@ import { addProductSchema } from "@/lib/schemas";
 import { scrapeProduct, detectStore } from "@/lib/scraper";
 import { scheduleRecurringCheck } from "@/lib/queue";
 
-// GET /api/products — lista produtos do usuário
 export async function GET() {
   const session = await auth();
   if (!session?.user?.id) {
@@ -28,7 +27,6 @@ export async function GET() {
   return NextResponse.json(products);
 }
 
-// POST /api/products — adiciona produto
 export async function POST(req: NextRequest) {
   const session = await auth();
   if (!session?.user?.id) {
@@ -46,7 +44,6 @@ export async function POST(req: NextRequest) {
 
   const { url } = parsed.data;
 
-  // Verifica se produto já existe para o usuário
   const existing = await prisma.product.findFirst({
     where: { userId: session.user.id, url },
   });
@@ -57,7 +54,6 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  // Scraping inicial
   let scraped;
   try {
     scraped = await scrapeProduct(url);
@@ -83,14 +79,12 @@ export async function POST(req: NextRequest) {
     },
   });
 
-  // Salva primeiro histórico
   if (scraped.price) {
     await prisma.priceHistory.create({
       data: { productId: product.id, price: scraped.price },
     });
   }
 
-  // Agenda verificações recorrentes a cada 6h
   await scheduleRecurringCheck(product.id);
 
   return NextResponse.json(product, { status: 201 });

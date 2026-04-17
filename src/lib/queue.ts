@@ -27,7 +27,6 @@ export async function scheduleProductCheck(productId: string, delay = 0) {
 }
 
 export async function scheduleRecurringCheck(productId: string) {
-  // Verifica a cada 6 horas
   await priceCheckQueue.add(
     "check-price",
     { productId },

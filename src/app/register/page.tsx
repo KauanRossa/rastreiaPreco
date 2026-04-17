@@ -31,7 +31,6 @@ export default function RegisterPage() {
       return;
     }
 
-    // Auto-login após registro
     const { signIn } = await import("next-auth/react");
     await signIn("credentials", {
       email: form.email,

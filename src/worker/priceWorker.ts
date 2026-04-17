@@ -1,10 +1,4 @@
 #!/usr/bin/env node
-/**
- * Worker BullMQ — roda separado do Next.js
- * node -r ts-node/register src/worker/priceWorker.ts
- * ou: npx tsx src/worker/priceWorker.ts
- */
-
 import { Worker, Job } from "bullmq";
 import IORedis from "ioredis";
 import { PrismaClient } from "@prisma/client";
@@ -44,12 +38,10 @@ async function processJob(job: Job<{ productId: string }>) {
     return;
   }
 
-  // Salva histórico
   await prisma.priceHistory.create({
     data: { productId, price: scraped.price },
   });
 
-  // Atualiza produto
   await prisma.product.update({
     where: { id: productId },
     data: {
@@ -68,12 +60,10 @@ async function processJob(job: Job<{ productId: string }>) {
 
   console.log(`[worker] ${product.name}: R$ ${scraped.price}`);
 
-  // Verifica alertas
   for (const alert of product.alerts) {
     if (scraped.price <= alert.targetPrice) {
       console.log(`[worker] Alerta disparado! ${alert.id}`);
 
-      // Envia e-mail
       try {
         await sendPriceAlertEmail({
           to: product.user.email,
@@ -88,7 +78,6 @@ async function processJob(job: Job<{ productId: string }>) {
         console.error("[worker] Erro ao enviar e-mail:", err);
       }
 
-      // Desativa alerta para não repetir
       await prisma.alert.update({
         where: { id: alert.id },
         data: { active: false, triggeredAt: new Date() },
