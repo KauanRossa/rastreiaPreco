@@ -1,0 +1,17 @@
+FROM node:20-alpine
+WORKDIR /app
+
+RUN apk add --no-cache python3 make g++
+
+COPY package*.json ./
+RUN npm ci --omit=dev
+
+COPY prisma ./prisma
+RUN npx prisma generate
+
+COPY src/worker ./src/worker
+COPY src/lib ./src/lib
+
+RUN npm install -D tsx
+
+CMD ["npx", "tsx", "src/worker/priceWorker.ts"]
